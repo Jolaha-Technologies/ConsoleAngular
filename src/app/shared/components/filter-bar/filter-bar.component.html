@@ -1,0 +1,24 @@
+<div class="filter-bar">
+  <div class="field">
+    <label>{{ searchLabel }}</label>
+    <input type="text" class="form-control" [(ngModel)]="search" (keyup.enter)="apply()" placeholder="Type to search..." />
+  </div>
+
+  <div class="field">
+    <label>Status</label>
+    <select class="form-select" [(ngModel)]="status">
+      <option value="">All</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-primary" (click)="apply()">
+      <i class="bi bi-search"></i> Get
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="reset()">
+      <i class="bi bi-arrow-counterclockwise"></i> Reset
+    </button>
+  </div>
+</div>

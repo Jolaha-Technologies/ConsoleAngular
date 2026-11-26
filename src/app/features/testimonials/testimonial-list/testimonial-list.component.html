@@ -1,0 +1,24 @@
+<app-page-header title="Testimonials" icon="bi-chat-quote"></app-page-header>
+
+<app-filter-bar searchLabel="Search by client or designation" (filterChange)="onFilterChange($event)"></app-filter-bar>
+
+@if (actionError()) {
+  <div class="alert alert-danger py-2 mb-3">{{ actionError() }}</div>
+}
+
+<app-data-table
+  [columns]="columns"
+  [rows]="rows()"
+  [loading]="store.loading()"
+  [showPreview]="true"
+  addLabel="Add Testimonial"
+  (add)="onAdd()"
+  (edit)="onEdit($event)"
+  (remove)="onRemove($event)"
+  (preview)="onPreview($event)"
+  (bulkAction)="onBulkAction($event)"
+></app-data-table>
+
+<app-preview-modal [open]="previewOpen()" [title]="previewData()?.clientName ?? ''" (closed)="closePreview()">
+  <blockquote class="rich-content" [innerHTML]="previewData()?.title"></blockquote>
+</app-preview-modal>

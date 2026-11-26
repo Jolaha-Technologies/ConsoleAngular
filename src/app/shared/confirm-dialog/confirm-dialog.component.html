@@ -1,0 +1,12 @@
+@if (dialog.visible()) {
+  <div class="confirm-overlay">
+    <div class="confirm-box">
+      <div class="confirm-icon"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <p>{{ dialog.message() }}</p>
+      <div class="confirm-actions">
+        <button type="button" class="btn btn-outline-secondary" (click)="dialog.respond(false)">Cancel</button>
+        <button type="button" class="btn btn-danger" (click)="dialog.respond(true)">Delete</button>
+      </div>
+    </div>
+  </div>
+}

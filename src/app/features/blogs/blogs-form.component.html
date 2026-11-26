@@ -1,0 +1,115 @@
+<app-page-header
+  [title]="isEdit ? 'Edit Blog' : 'Add Blog'"
+  [subtitle]="currentWebsiteName"
+  icon="bi-journal-text"
+></app-page-header>
+
+<form class="console-form" #form="ngForm" (ngSubmit)="save()">
+  @if (detailLoading) {
+    <p class="text-muted">Loading blog details...</p>
+  }
+  <fieldset [disabled]="detailLoading">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Service Category</label>
+      <select class="form-select" name="serviceId" [(ngModel)]="model.serviceId">
+        <option [ngValue]="null" disabled>Select...</option>
+        @for (service of serviceOptions; track service.id) {
+          <option [value]="service.id">{{ service.name }}</option>
+        }
+      </select>
+      @if (serviceCategoryError) {
+        <div class="form-hint text-danger">{{ serviceCategoryError }}</div>
+      }
+    </div>
+
+    <div class="col-md-8">
+      <label class="form-label">Blog Title</label>
+      <input
+        type="text"
+        class="form-control"
+        name="blogTitle"
+        [(ngModel)]="model.blogTitle"
+        (ngModelChange)="onTitleChange()"
+        required
+      />
+      @if (titleError) {
+        <div class="form-hint text-danger">{{ titleError }}</div>
+      }
+    </div>
+
+    <div class="col-md-4 d-flex align-items-end">
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" id="isActive" name="isActive" [(ngModel)]="model.isActive" />
+        <label class="form-check-label" for="isActive">Is Active</label>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Page URL (slug)</label>
+      <input
+        type="text"
+        class="form-control"
+        name="pageUrlText"
+        placeholder="e.g. my-blog-title (no leading or trailing slash)"
+        [(ngModel)]="model.pageUrlText"
+        (ngModelChange)="onPageUrlChange()"
+        required
+      />
+      @if (pageUrlError) {
+        <div class="form-hint text-danger">{{ pageUrlError }}</div>
+      } @else {
+        <div class="form-hint">Lowercase letters, numbers and hyphens only.</div>
+      }
+    </div>
+
+    <div class="col-md-6">
+      <app-image-upload
+        label="Cover Image"
+        [value]="model.imageUrl"
+        [domain]="websiteContext.getDomain(model.websiteId)"
+        (valueChange)="model.imageUrl = $event"
+      ></app-image-upload>
+      @if (imageError) {
+        <div class="form-hint text-danger">{{ imageError }}</div>
+      }
+    </div>
+
+    <div class="col-12">
+      <app-rich-text-editor
+        label="Blog Content"
+        [value]="model.blogContent"
+        (valueChange)="model.blogContent = $event"
+      ></app-rich-text-editor>
+    </div>
+
+    <div class="col-12"><hr /></div>
+
+    <div class="col-md-4">
+      <label class="form-label">Meta Title (Page Title)</label>
+      <input type="text" class="form-control" name="pageTitle" [(ngModel)]="model.pageTitle" />
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Meta Description</label>
+      <input type="text" class="form-control" name="description" maxlength="200" [(ngModel)]="model.description" />
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Keywords</label>
+      <input type="text" class="form-control" name="keyword" [(ngModel)]="model.keyword" />
+    </div>
+  </div>
+  </fieldset>
+
+  @if (saveError) {
+    <div class="alert alert-danger py-2 mt-3 mb-0">{{ saveError }}</div>
+  }
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving || !!pageUrlError || !!titleError">
+      <i class="bi bi-check-lg"></i> {{ saving ? 'Saving...' : 'Save' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

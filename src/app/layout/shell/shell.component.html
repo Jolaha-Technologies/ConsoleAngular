@@ -1,0 +1,66 @@
+<div class="console-shell">
+  @if (sidebarOpen()) {
+    <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
+  }
+
+  <aside class="console-sidebar" [class.open]="sidebarOpen()">
+    <div class="brand">
+      <i class="bi bi-hexagon-fill"></i>
+      <span>Console</span>
+      <button type="button" class="sidebar-close" (click)="closeSidebar()" aria-label="Close menu">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <nav>
+      @for (item of navItems; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" class="nav-link" (click)="closeSidebar()">
+          <i class="bi" [ngClass]="item.icon"></i>
+          <span>{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <div class="console-main">
+    <header class="console-topbar">
+      <button type="button" class="sidebar-toggle" (click)="toggleSidebar()" aria-label="Toggle menu">
+        <i class="bi bi-list"></i>
+      </button>
+
+      <div class="website-select">
+        <label>Website</label>
+        <ng-select
+          [items]="websiteContext.websites"
+          bindLabel="name"
+          bindValue="id"
+          [clearable]="false"
+          [searchable]="true"
+          [ngModel]="websiteContext.selectedWebsiteId()"
+          (ngModelChange)="onWebsiteChange($event)"
+        >
+          <ng-template ng-label-tmp let-item="item">
+            <i class="bi bi-globe2"></i> {{ item.name }} <span class="domain">({{ item.domain }})</span>
+          </ng-template>
+          <ng-template ng-option-tmp let-item="item">
+            {{ item.name }} <span class="domain">({{ item.domain }})</span>
+          </ng-template>
+        </ng-select>
+      </div>
+
+      <div class="user-box">
+        <i class="bi bi-person-circle"></i>
+        <span class="user-name">{{ auth.currentName() }}</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" title="Logout" (click)="logout()">
+          <i class="bi bi-box-arrow-right"></i>
+        </button>
+      </div>
+    </header>
+
+    <main class="console-content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
+
+<app-confirm-dialog></app-confirm-dialog>

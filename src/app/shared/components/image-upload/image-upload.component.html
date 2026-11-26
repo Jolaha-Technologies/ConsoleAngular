@@ -1,0 +1,28 @@
+<div class="image-upload">
+  <label class="form-label">{{ label }}</label>
+
+  <div class="image-upload-box">
+    @if (value) {
+      <img [src]="resolvedValue" alt="" class="preview" />
+    } @else {
+      <div class="placeholder"><i class="bi bi-image"></i></div>
+    }
+
+    <div class="actions">
+      <label class="btn btn-sm btn-outline-secondary" [class.disabled]="uploading">
+        <i class="bi" [ngClass]="uploading ? 'bi-arrow-repeat' : 'bi-upload'"></i>
+        {{ uploading ? 'Uploading...' : 'Choose File' }}
+        <input type="file" accept="image/*" hidden [disabled]="uploading" (change)="onFileSelected($event)" />
+      </label>
+      @if (value && !uploading) {
+        <button type="button" class="btn btn-sm btn-outline-danger" (click)="clear()">
+          <i class="bi bi-x-lg"></i> Remove
+        </button>
+      }
+    </div>
+
+    @if (uploadError) {
+      <div class="text-danger small mt-1">{{ uploadError }}</div>
+    }
+  </div>
+</div>

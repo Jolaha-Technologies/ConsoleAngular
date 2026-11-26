@@ -1,0 +1,89 @@
+<app-page-header
+  [title]="isEdit ? 'Edit Event' : 'Add Event'"
+  [subtitle]="currentWebsiteName"
+  icon="bi-calendar-event"
+></app-page-header>
+
+<form class="console-form" #form="ngForm" (ngSubmit)="save()">
+  @if (detailLoading) {
+    <p class="text-muted">Loading event details...</p>
+  }
+  <fieldset [disabled]="detailLoading">
+  <div class="row g-3">
+    <div class="col-md-5">
+      <label class="form-label">Event Title</label>
+      <input type="text" class="form-control" name="eventTitle" [(ngModel)]="model.eventTitle" required />
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Event Date</label>
+      <input type="date" class="form-control" name="eventDate" [(ngModel)]="model.eventDate" required />
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Category</label>
+      <input type="text" class="form-control" name="category" [(ngModel)]="model.category" />
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Sort Order</label>
+      <input type="number" class="form-control" name="sortOrder" [(ngModel)]="model.sortOrder" />
+    </div>
+
+    <div class="col-md-4 d-flex align-items-end">
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" id="isActive" name="isActive" [(ngModel)]="model.isActive" />
+        <label class="form-check-label" for="isActive">Is Active</label>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <app-rich-text-editor
+        label="Description"
+        [value]="model.eventDescription"
+        (valueChange)="model.eventDescription = $event"
+      ></app-rich-text-editor>
+    </div>
+
+    <div class="col-md-6">
+      <app-image-upload
+        label="Cover Image"
+        [value]="model.coverImageUrl"
+        [domain]="websiteContext.getDomain(model.websiteId)"
+        (valueChange)="model.coverImageUrl = $event"
+      ></app-image-upload>
+    </div>
+
+    <div class="col-12">
+      <div class="gallery-header">
+        <label class="form-label mb-0">Gallery Images</label>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addGalleryImage()">
+          <i class="bi bi-plus-lg"></i> Add Image
+        </button>
+      </div>
+
+      <div class="gallery-grid">
+        @for (img of model.images; track $index) {
+          <app-image-upload
+            label="Image {{ $index + 1 }}"
+            [value]="img"
+            [domain]="websiteContext.getDomain(model.websiteId)"
+            (valueChange)="setGalleryImage($index, $event)"
+          ></app-image-upload>
+        }
+      </div>
+    </div>
+  </div>
+  </fieldset>
+
+  @if (saveError) {
+    <div class="alert alert-danger py-2 mt-3 mb-0">{{ saveError }}</div>
+  }
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving">
+      <i class="bi bi-check-lg"></i> {{ saving ? 'Saving...' : 'Save' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

@@ -1,0 +1,229 @@
+<app-page-header
+  [title]="isEdit ? 'Edit Menu Item' : 'Add Menu Item'"
+  [subtitle]="currentWebsiteName + ' · ' + levelLabel"
+  icon="bi-diagram-3"
+></app-page-header>
+
+<form class="console-form" #form="ngForm" (ngSubmit)="save()">
+  @if (detailLoading) {
+    <p class="text-muted">Loading page details...</p>
+  }
+  <fieldset [disabled]="detailLoading">
+  <div class="row g-3">
+    @if (model.level !== 'Parent') {
+      <div class="col-md-3">
+        <label class="form-label">Parent Menu</label>
+        <select
+          class="form-select"
+          name="parentId"
+          [(ngModel)]="model.parentId"
+          (ngModelChange)="onParentChange()"
+          disabled
+          required
+        >
+          <option [ngValue]="null" disabled>Select parent...</option>
+          @for (parent of parentOptions; track parent.autoId) {
+            <option [ngValue]="parent.autoId">{{ parent.name }}</option>
+          }
+        </select>
+        @if (parentOptions.length === 0) {
+          <div class="form-hint text-danger">No Parent menu exists yet for this website - create one first.</div>
+        }
+        <div class="form-hint">Always locked - set from the "+ Sub"/"+ Child" button you used to get here.</div>
+      </div>
+    }
+
+    @if (model.level === 'Child' && !isServicesLevel) {
+      <div class="col-md-3">
+        <label class="form-label">Sub Menu</label>
+        <select class="form-select" name="subId" [(ngModel)]="model.subId" required>
+          <option [ngValue]="null" disabled>Select sub menu...</option>
+          @for (sub of subOptions; track sub.autoId) {
+            <option [ngValue]="sub.autoId">{{ sub.name }}</option>
+          }
+        </select>
+        @if (model.parentId && subOptions.length === 0) {
+          <div class="form-hint text-danger">No Sub menu exists yet under this Parent - create one first.</div>
+        }
+      </div>
+    }
+
+    @if (isServicesLevel) {
+      <div class="col-md-5">
+        <label class="form-label">{{ model.level === 'Sub' ? 'Service' : 'Service Category' }} (Lead catalog)</label>
+        <select
+          class="form-select"
+          name="categoryPick"
+          [(ngModel)]="categoryPick"
+          (ngModelChange)="onCategoryPickChange()"
+          [disabled]="model.level === 'Child'"
+          required
+        >
+          <option [ngValue]="null" disabled>{{ categoryOptionsLoading ? 'Loading...' : 'Select...' }}</option>
+          @for (opt of availableCategoryOptions; track opt.id) {
+            <option [ngValue]="opt.id">{{ opt.name }}</option>
+          }
+        </select>
+        @if (categoryLinkError) {
+          <div class="form-hint text-danger">{{ categoryLinkError }}</div>
+        }
+        @if (categoryOptionsError) {
+          <div class="form-hint text-danger">{{ categoryOptionsError }}</div>
+        }
+        @if (model.level === 'Child') {
+          <div class="form-hint">Set by the Sub-level "+ Child" button you used to get here - always locked.</div>
+        }
+      </div>
+
+      @if (model.level === 'Child' && model.subId) {
+        <div class="col-md-5">
+          <label class="form-label">Sub-Service (Lead catalog)</label>
+          <select
+            class="form-select"
+            name="subServicePick"
+            [(ngModel)]="subServicePick"
+            (ngModelChange)="onSubServicePickChange()"
+            required
+          >
+            <option [ngValue]="null" disabled>{{ subServiceOptionsLoading ? 'Loading...' : 'Select...' }}</option>
+            @for (opt of subServiceOptions; track opt.id) {
+              <option [ngValue]="opt.id">{{ opt.name }}</option>
+            }
+          </select>
+          @if (subServiceLinkError) {
+            <div class="form-hint text-danger">{{ subServiceLinkError }}</div>
+          }
+          @if (subServiceOptionsError) {
+            <div class="form-hint text-danger">{{ subServiceOptionsError }}</div>
+          }
+        </div>
+      }
+    }
+
+    <div class="col-md-5">
+      <label class="form-label">Menu Name</label>
+      <input
+        type="text"
+        class="form-control"
+        name="name"
+        [(ngModel)]="model.name"
+        (ngModelChange)="onNameChange()"
+        required
+      />
+      @if (nameError) {
+        <div class="form-hint text-danger">{{ nameError }}</div>
+      }
+    </div>
+
+    <div class="col-md-5">
+      <label class="form-label">Page URL{{ model.level === 'Parent' ? ' (optional - leave blank for a label-only dropdown trigger)' : '' }}</label>
+      <input
+        type="text"
+        class="form-control"
+        name="pageUrl"
+        [(ngModel)]="model.pageUrl"
+        (ngModelChange)="onPageUrlChange()"
+        [required]="model.level !== 'Parent'"
+      />
+      @if (pageUrlError) {
+        <div class="form-hint text-danger">{{ pageUrlError }}</div>
+      } @else if (serviceUrlConflictError) {
+        <div class="form-hint text-danger">{{ serviceUrlConflictError }}</div>
+      } @else {
+        <div class="form-hint">Lowercase letters, numbers and hyphens only (e.g. "accounting-and-bookkeeping") - or a full https:// link to send this item to another site.</div>
+      }
+    </div>
+
+    <div class="col-md-2">
+      <label class="form-label">Sort Order</label>
+      <input type="number" class="form-control" name="sortOrder" [(ngModel)]="model.sortOrder" />
+    </div>
+
+    <div class="col-md-3 d-flex align-items-end">
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" id="isActive" name="isActive" [(ngModel)]="model.isActive" />
+        <label class="form-check-label" for="isActive">Is Active</label>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <app-rich-text-editor
+        label="Page Content"
+        [value]="model.description"
+        (valueChange)="model.description = $event"
+      ></app-rich-text-editor>
+      <div class="form-hint">
+        Use the toolbar to mix as many headings, images and paragraphs as the page needs - same as the live service pages.
+      </div>
+    </div>
+
+    @if (model.level !== 'Parent') {
+      <div class="col-md-6">
+        <app-image-upload
+          label="Page Image"
+          [value]="model.image"
+          [domain]="websiteContext.getDomain(model.websiteId)"
+          (valueChange)="model.image = $event"
+        ></app-image-upload>
+      </div>
+    }
+
+    <div class="col-12"><hr /></div>
+
+    <div class="col-md-4">
+      <label class="form-label">Meta Title</label>
+      <input type="text" class="form-control" name="metaTitle" [(ngModel)]="model.metaTitle" />
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Meta Description</label>
+      <input type="text" class="form-control" name="metaDescription" [(ngModel)]="model.metaDescription" />
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Keywords</label>
+      <input type="text" class="form-control" name="keywords" [(ngModel)]="model.keywords" />
+    </div>
+
+    <div class="col-md-6">
+      <app-image-upload
+        label="OG Image"
+        [value]="model.ogImage"
+        [domain]="websiteContext.getDomain(model.websiteId)"
+        (valueChange)="model.ogImage = $event"
+      ></app-image-upload>
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">OG Title</label>
+      <input type="text" class="form-control mb-2" name="ogTitle" [(ngModel)]="model.ogTitle" />
+      <label class="form-label">OG Description</label>
+      <input type="text" class="form-control" name="ogDescription" [(ngModel)]="model.ogDescription" />
+    </div>
+  </div>
+  </fieldset>
+
+  @if (saveError) {
+    <div class="alert alert-danger py-2 mt-3 mb-0">{{ saveError }}</div>
+  }
+
+  <div class="form-actions">
+    <button
+      type="submit"
+      class="btn btn-primary"
+      [disabled]="
+        form.invalid ||
+        saving ||
+        (isServicesLevel && model.level === 'Child' && !model.subId) ||
+        !!categoryLinkError ||
+        !!subServiceLinkError ||
+        !!pageUrlError ||
+        !!nameError ||
+        !!serviceUrlConflictError
+      "
+    >
+      <i class="bi bi-check-lg"></i> {{ saving ? 'Saving...' : 'Save' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

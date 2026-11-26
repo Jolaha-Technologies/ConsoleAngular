@@ -1,0 +1,82 @@
+<div class="data-table-card">
+  <div class="data-table-toolbar">
+    <div class="bulk">
+      <select class="form-select form-select-sm" [(ngModel)]="bulkActionValue">
+        <option value="">Action</option>
+        <option value="activate">Mark Active</option>
+        <option value="deactivate">Mark Inactive</option>
+        <option value="delete">Delete</option>
+      </select>
+      <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="selectedIds.size === 0" (click)="runBulkAction()">
+        Apply
+      </button>
+    </div>
+
+    <button type="button" class="btn btn-sm btn-danger add-btn" (click)="add.emit()">
+      <i class="bi bi-plus-lg"></i> {{ addLabel }}
+    </button>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          <th style="width: 36px">
+            <input type="checkbox" [checked]="allSelected" (change)="toggleAll($any($event.target).checked)" />
+          </th>
+          @for (col of columns; track col.key) {
+            <th>{{ col.label }}</th>
+          }
+          <th style="width: 100px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading) {
+          <tr>
+            <td [attr.colspan]="columns.length + 2" class="text-center text-muted py-4">
+              <i class="bi bi-arrow-repeat spin"></i> Loading...
+            </td>
+          </tr>
+        } @else {
+          @for (row of rows; track row.autoId) {
+            <tr>
+              <td>
+                <input
+                  type="checkbox"
+                  [checked]="selectedIds.has(row.autoId)"
+                  (change)="toggleRow(row.autoId, $any($event.target).checked)"
+                />
+              </td>
+              @for (col of columns; track col.key) {
+                <td>
+                  @if (col.type === 'status') {
+                    <app-status-badge [isActive]="!!cell(row, col)"></app-status-badge>
+                  } @else {
+                    {{ cell(row, col) }}
+                  }
+                </td>
+              }
+              <td>
+                @if (showPreview) {
+                  <button type="button" class="btn btn-sm btn-link" (click)="preview.emit(row)" title="Preview">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                }
+                <button type="button" class="btn btn-sm btn-link" (click)="edit.emit(row)" title="Edit">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-link text-danger" (click)="onRemoveClick(row)" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td [attr.colspan]="columns.length + 2" class="text-center text-muted py-4">No records found.</td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

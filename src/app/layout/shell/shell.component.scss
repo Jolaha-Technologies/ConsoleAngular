@@ -1,0 +1,202 @@
+.console-shell {
+  display: flex;
+  min-height: 100vh;
+  background: #f4f5f7;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  z-index: 1040;
+
+  @media (min-width: 992px) {
+    display: none;
+  }
+}
+
+.console-sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  background: #1f2430;
+  color: #cfd3dc;
+  display: flex;
+  flex-direction: column;
+
+  // Off-canvas drawer below the lg breakpoint.
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1050;
+  transform: translateX(-100%);
+  transition: transform 0.2s ease;
+
+  &.open {
+    transform: translateX(0);
+  }
+
+  @media (min-width: 992px) {
+    position: relative;
+    transform: none;
+    transition: none;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.25rem 1.25rem;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: #fff;
+    border-bottom: 3px solid #d32f2f;
+
+    i {
+      color: #d32f2f;
+    }
+
+    .sidebar-close {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: #cfd3dc;
+      font-size: 1rem;
+      padding: 0.2rem;
+
+      @media (min-width: 992px) {
+        display: none;
+      }
+    }
+  }
+
+  nav {
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    overflow-y: auto;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.85rem;
+    border-radius: 0.4rem;
+    color: #cfd3dc;
+    text-decoration: none;
+    font-size: 0.92rem;
+
+    i {
+      width: 18px;
+      text-align: center;
+    }
+
+    &:hover {
+      background: #2a3040;
+      color: #fff;
+    }
+
+    &.active {
+      background: #5b3ea6;
+      color: #fff;
+    }
+  }
+}
+
+.console-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.console-topbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 0.6rem 1rem;
+  flex-wrap: wrap;
+
+  @media (min-width: 992px) {
+    gap: 1rem;
+    padding: 0.6rem 1.5rem;
+  }
+
+  .sidebar-toggle {
+    background: none;
+    border: none;
+    font-size: 1.4rem;
+    color: #333;
+    padding: 0.2rem 0.4rem;
+
+    @media (min-width: 992px) {
+      display: none;
+    }
+  }
+
+  .website-select {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 1 1 220px;
+    min-width: 0;
+
+    @media (min-width: 992px) {
+      flex: 1 1 360px;
+      min-width: 360px;
+    }
+
+    label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #555;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    ::ng-deep .ng-select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .domain {
+      color: #8a8f98;
+      font-size: 0.85em;
+    }
+  }
+
+  .user-box {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: #333;
+    margin-left: auto;
+
+    i {
+      font-size: 1.3rem;
+    }
+
+    .user-name {
+      display: none;
+
+      @media (min-width: 576px) {
+        display: inline;
+      }
+    }
+  }
+}
+
+.console-content {
+  flex: 1;
+  padding: 1rem;
+  min-width: 0;
+  overflow-x: auto;
+
+  @media (min-width: 992px) {
+    padding: 1.5rem;
+  }
+}

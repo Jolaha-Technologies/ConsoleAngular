@@ -1,0 +1,189 @@
+<app-page-header title="Site Menu" icon="bi-diagram-3"></app-page-header>
+
+<div class="filter-bar">
+  <div class="field">
+    <label>Search</label>
+    <input
+      type="text"
+      class="form-control"
+      placeholder="Name or page URL..."
+      [ngModel]="search()"
+      (ngModelChange)="search.set($event)"
+    />
+  </div>
+
+  <div class="field">
+    <label>Status</label>
+    <select class="form-select" [ngModel]="status()" (ngModelChange)="status.set($event)">
+      <option value="">All</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+    </select>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn btn-outline-secondary" (click)="resetFilters()">
+      <i class="bi bi-arrow-counterclockwise"></i> Reset
+    </button>
+  </div>
+
+  <div class="actions ms-auto">
+    <button type="button" class="btn btn-danger" (click)="addParent()">
+      <i class="bi bi-plus-lg"></i> Add Menu Item
+    </button>
+  </div>
+</div>
+
+<div class="menu-tree-card">
+  <div class="table-responsive">
+  <table class="table table-hover align-middle menu-table">
+    @if (search().trim()) {
+      <thead>
+        <tr>
+          <th>Menu Path</th>
+          <th style="width: 90px">Level</th>
+          <th>Page URL</th>
+          <th style="width: 110px">Status</th>
+          <th style="width: 90px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (store.loading()) {
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4"><i class="bi bi-arrow-repeat spin"></i> Loading...</td>
+          </tr>
+        } @else {
+        @for (row of flatMatches(); track row.level + row.autoId) {
+          <tr>
+            <td>{{ row.path }}</td>
+            <td><span class="level-chip" [class]="'level-' + row.level.toLowerCase()">{{ row.level }}</span></td>
+            <td class="text-muted">{{ row.pageUrl }}</td>
+            <td><app-status-badge [isActive]="row.isActive"></app-status-badge></td>
+            <td>
+              <button type="button" class="btn btn-sm btn-link" (click)="onPreview(row)" title="Preview">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-link" (click)="onEdit(row)" title="Edit">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-link text-danger" (click)="onRemove(row)" title="Delete">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="5" class="text-center text-muted py-4">No matches found.</td>
+          </tr>
+        }
+        }
+      </tbody>
+    } @else {
+      <thead>
+        <tr>
+          <th>Menu Name</th>
+          <th>Page URL</th>
+          <th style="width: 110px">Status</th>
+          <th style="width: 230px">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (store.loading()) {
+          <tr>
+            <td colspan="4" class="text-center text-muted py-4"><i class="bi bi-arrow-repeat spin"></i> Loading...</td>
+          </tr>
+        } @else {
+        @for (parent of tree(); track parent.autoId) {
+          <tr class="row-parent">
+            <td>
+              <i class="bi bi-folder2-open"></i> <strong>{{ parent.name }}</strong>
+              <span class="level-chip level-parent">Parent</span>
+            </td>
+            <td class="text-muted">{{ parent.pageUrl }}</td>
+            <td><app-status-badge [isActive]="parent.isActive"></app-status-badge></td>
+            <td>
+              <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addSub(parent)">
+                <i class="bi bi-plus-lg"></i> Sub
+              </button>
+              <button type="button" class="btn btn-sm btn-link" (click)="onPreview(parent)" title="Preview">
+                <i class="bi bi-eye"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-link" (click)="onEdit(parent)" title="Edit">
+                <i class="bi bi-pencil-square"></i>
+              </button>
+              <button type="button" class="btn btn-sm btn-link text-danger" (click)="onRemove(parent)" title="Delete">
+                <i class="bi bi-trash"></i>
+              </button>
+            </td>
+          </tr>
+
+          @for (sub of parent.subs; track sub.autoId) {
+            <tr class="row-sub">
+              <td>
+                <span class="tree-branch"></span><i class="bi bi-folder"></i> {{ sub.name }}
+                <span class="level-chip level-sub">Sub</span>
+              </td>
+              <td class="text-muted">{{ sub.pageUrl }}</td>
+              <td><app-status-badge [isActive]="sub.isActive"></app-status-badge></td>
+              <td>
+                <button type="button" class="btn btn-sm btn-outline-secondary" (click)="addChild(sub)">
+                  <i class="bi bi-plus-lg"></i> Child
+                </button>
+                <button type="button" class="btn btn-sm btn-link" (click)="onPreview(sub)" title="Preview">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-link" (click)="onEdit(sub)" title="Edit">
+                  <i class="bi bi-pencil-square"></i>
+                </button>
+                <button type="button" class="btn btn-sm btn-link text-danger" (click)="onRemove(sub)" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </td>
+            </tr>
+
+            @for (child of sub.children; track child.autoId) {
+              <tr class="row-child">
+                <td>
+                  <span class="tree-branch tree-branch-2"></span><i class="bi bi-file-earmark"></i> {{ child.name }}
+                  <span class="level-chip level-child">Child</span>
+                </td>
+                <td class="text-muted">{{ child.pageUrl }}</td>
+                <td><app-status-badge [isActive]="child.isActive"></app-status-badge></td>
+                <td>
+                  <button type="button" class="btn btn-sm btn-link" (click)="onPreview(child)" title="Preview">
+                    <i class="bi bi-eye"></i>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-link" (click)="onEdit(child)" title="Edit">
+                    <i class="bi bi-pencil-square"></i>
+                  </button>
+                  <button type="button" class="btn btn-sm btn-link text-danger" (click)="onRemove(child)" title="Delete">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          }
+        } @empty {
+          <tr>
+            <td colspan="4" class="text-center text-muted py-4">No menu items for this website yet.</td>
+          </tr>
+        }
+        }
+      </tbody>
+    }
+  </table>
+  </div>
+</div>
+
+<app-preview-modal
+  [open]="previewOpen()"
+  [title]="previewData()?.name ?? ''"
+  [loading]="previewLoading()"
+  (closed)="closePreview()"
+>
+  @if (previewImage(); as img) {
+    <img [src]="img" class="preview-image" alt="" />
+  }
+  <div class="preview-meta">{{ previewData()?.pageUrl }}</div>
+  <div class="rich-content" [innerHTML]="previewData()?.description"></div>
+</app-preview-modal>

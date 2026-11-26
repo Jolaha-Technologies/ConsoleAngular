@@ -1,0 +1,106 @@
+<app-page-header title="Lookups" icon="bi-list-ul"></app-page-header>
+
+<div class="lookups-layout">
+  <aside class="lookup-groups">
+    @for (group of groups; track group.key) {
+      <button type="button" class="group-btn" [class.active]="group.key === activeKey()" (click)="select(group.key)">
+        <i class="bi" [class]="group.icon"></i>
+        {{ group.label }}
+      </button>
+    }
+  </aside>
+
+  <section class="lookup-values">
+    <div class="values-header">
+      <h3>{{ activeGroup.label }}</h3>
+      @if (activeGroup.supportsAddRemove) {
+        <button type="button" class="btn btn-sm btn-danger" (click)="openAddForm()">
+          <i class="bi bi-plus-lg"></i> Add Value
+        </button>
+      }
+    </div>
+
+    @if (activeGroup.sharedAcrossWebsites) {
+      <div class="shared-note">
+        <i class="bi bi-info-circle"></i> This list is shared across every website - it will not change when you switch
+        the website dropdown. Only Service Types differ per website.
+      </div>
+    }
+
+    @if (activeKey() === 'service-type') {
+      <div class="shared-note">
+        <i class="bi bi-info-circle"></i> Read-only - add or remove a service from <strong>Site Menu</strong> instead,
+        so it always has a real page behind it. Click a row to see its Sub-Services.
+      </div>
+    }
+
+    @if (showAddForm()) {
+      <div class="add-value-form">
+        <input
+          type="text"
+          class="form-control"
+          placeholder="Enter new value..."
+          [ngModel]="newValueName()"
+          (ngModelChange)="newValueName.set($event)"
+          (keyup.enter)="saveNewValue()"
+        />
+        <button type="button" class="btn btn-sm btn-primary" (click)="saveNewValue()">
+          <i class="bi bi-check-lg"></i> Save
+        </button>
+        <button type="button" class="btn btn-sm btn-outline-secondary" (click)="cancelAddForm()">Cancel</button>
+      </div>
+      @if (addError()) {
+        <div class="text-danger small mt-1">{{ addError() }}</div>
+      }
+    }
+
+    <ul class="value-list">
+      @if (activeKey() === 'service-type' && store.loadingServiceTypes()) {
+        <li class="text-muted"><i class="bi bi-arrow-repeat spin"></i> Loading...</li>
+      } @else {
+        @for (value of values(); track value.autoId) {
+          <li>
+            @if (activeKey() === 'service-type') {
+              <span class="service-type-row" (click)="toggleExpand(value.autoId)">
+                <i class="bi" [class.bi-chevron-right]="expandedServiceTypeId() !== value.autoId" [class.bi-chevron-down]="expandedServiceTypeId() === value.autoId"></i>
+                {{ value.name }}
+              </span>
+            } @else {
+              <span>{{ value.name }}</span>
+            }
+            <div class="value-actions">
+              @if (activeGroup.supportsAddRemove) {
+                <button type="button" class="btn btn-sm btn-link text-danger" (click)="remove(value.autoId)" title="Delete">
+                  <i class="bi bi-trash"></i>
+                </button>
+              }
+            </div>
+          </li>
+          @if (activeKey() === 'service-type' && expandedServiceTypeId() === value.autoId) {
+            <li class="sub-service-list">
+              @if (subServicesLoading) {
+                <div class="text-muted small"><i class="bi bi-arrow-repeat spin"></i> Loading...</div>
+              } @else if (subServicesError()) {
+                <div class="text-danger small">{{ subServicesError() }}</div>
+              } @else {
+                <ul class="value-list value-list--nested">
+                  @for (sub of subServicesFor(value.autoId); track sub.autoId) {
+                    <li><span>{{ sub.name }}</span></li>
+                  } @empty {
+                    <li class="text-muted small">No Sub-Services yet - add one from Site Menu.</li>
+                  }
+                </ul>
+              }
+            </li>
+          }
+        } @empty {
+          @if (activeGroup.supportsAddRemove) {
+            <li class="text-muted">No values yet - click "Add Value" to create one.</li>
+          } @else {
+            <li class="text-muted">No values yet - add one from Site Menu.</li>
+          }
+        }
+      }
+    </ul>
+  </section>
+</div>

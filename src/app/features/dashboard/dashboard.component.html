@@ -1,0 +1,19 @@
+<app-page-header title="Dashboard" icon="bi-speedometer2"></app-page-header>
+
+<p class="welcome">
+  Managing content for <strong>{{ websiteContext.selectedWebsite().name }}</strong>
+  ({{ websiteContext.selectedWebsite().domain }}). Switch the website from the dropdown above to
+  manage a different site.
+</p>
+
+<div class="stat-grid">
+  @for (stat of stats(); track stat.label) {
+    <div class="stat-card">
+      <i class="bi" [class]="stat.icon"></i>
+      <div>
+        <div class="stat-value">{{ stat.value }}</div>
+        <div class="stat-label">{{ stat.label }}</div>
+      </div>
+    </div>
+  }
+</div>

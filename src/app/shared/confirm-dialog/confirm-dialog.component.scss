@@ -1,0 +1,37 @@
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+}
+
+.confirm-box {
+  background: #fff;
+  border-radius: 0.5rem;
+  padding: 1.5rem;
+  width: 360px;
+  max-width: 90vw;
+  text-align: center;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.confirm-icon {
+  font-size: 2rem;
+  color: #d32f2f;
+  margin-bottom: 0.5rem;
+}
+
+.confirm-box p {
+  margin: 0 0 1.25rem;
+  color: #333;
+  font-size: 0.95rem;
+}
+
+.confirm-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+}

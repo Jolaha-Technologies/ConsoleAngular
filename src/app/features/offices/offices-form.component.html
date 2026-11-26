@@ -1,0 +1,74 @@
+<app-page-header
+  [title]="isEdit ? 'Edit Office' : 'Add Office'"
+  [subtitle]="currentWebsiteName"
+  icon="bi-geo-alt"
+></app-page-header>
+
+<form class="console-form" #form="ngForm" (ngSubmit)="save()">
+  <div class="row g-3">
+    <div class="col-md-4">
+      <label class="form-label">Office Name</label>
+      <input type="text" class="form-control" name="officeName" [(ngModel)]="model.officeName" required />
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Sort Order</label>
+      <input type="number" class="form-control" name="sortOrder" [(ngModel)]="model.sortOrder" />
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Address</label>
+      <textarea class="form-control" name="addressLine" rows="3" [(ngModel)]="model.addressLine"></textarea>
+    </div>
+
+    <div class="col-12">
+      <label class="form-label">Map Embed URL</label>
+      <input type="text" class="form-control" name="mapEmbedUrl" [(ngModel)]="model.mapEmbedUrl" />
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Phone</label>
+      <input type="text" class="form-control" name="phone" [(ngModel)]="model.phone" />
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">WhatsApp Number</label>
+      <input type="text" class="form-control" name="whatsAppNumber" [(ngModel)]="model.whatsAppNumber" />
+    </div>
+
+    <div class="col-md-4">
+      <label class="form-label">Email</label>
+      <input type="email" class="form-control" name="email" [(ngModel)]="model.email" />
+    </div>
+
+    <div class="col-md-6">
+      <label class="form-label">Office Hours</label>
+      <input type="text" class="form-control" name="officeHours" [(ngModel)]="model.officeHours" />
+    </div>
+
+    <div class="col-md-3 d-flex align-items-end">
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" id="isHeadOffice" name="isHeadOffice" [(ngModel)]="model.isHeadOffice" />
+        <label class="form-check-label" for="isHeadOffice">Head Office</label>
+      </div>
+    </div>
+
+    <div class="col-md-3 d-flex align-items-end">
+      <div class="form-check">
+        <input type="checkbox" class="form-check-input" id="isActive" name="isActive" [(ngModel)]="model.isActive" />
+        <label class="form-check-label" for="isActive">Is Active</label>
+      </div>
+    </div>
+  </div>
+
+  @if (saveError) {
+    <div class="alert alert-danger py-2 mt-3 mb-0">{{ saveError }}</div>
+  }
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving">
+      <i class="bi bi-check-lg"></i> {{ saving ? 'Saving...' : 'Save' }}
+    </button>
+    <button type="button" class="btn btn-outline-secondary" (click)="cancel()">Cancel</button>
+  </div>
+</form>

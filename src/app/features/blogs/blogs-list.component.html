@@ -1,0 +1,25 @@
+<app-page-header title="Blogs" icon="bi-journal-text"></app-page-header>
+<app-filter-bar searchLabel="Search by title or slug" (filterChange)="filter.set($event)"></app-filter-bar>
+@if (actionError()) {
+  <div class="alert alert-danger py-2 mb-3">{{ actionError() }}</div>
+}
+<app-data-table
+  [columns]="columns"
+  [rows]="rows()"
+  [loading]="store.loading()"
+  [showPreview]="true"
+  addLabel="Add Blog"
+  (add)="onAdd()"
+  (edit)="onEdit($event)"
+  (remove)="onRemove($event)"
+  (preview)="onPreview($event)"
+  (bulkAction)="onBulkAction($event)"
+></app-data-table>
+
+<app-preview-modal [open]="previewOpen()" [title]="previewTitle()" [loading]="previewLoading()" (closed)="closePreview()">
+  @if (previewImage(); as img) {
+    <img [src]="img" class="preview-image" alt="" />
+  }
+  <h2 class="preview-title">{{ previewTitle() }}</h2>
+  <div class="rich-content" [innerHTML]="previewContent()"></div>
+</app-preview-modal>
