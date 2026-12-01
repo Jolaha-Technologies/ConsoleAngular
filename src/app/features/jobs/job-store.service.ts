@@ -174,19 +174,25 @@ export class JobStoreService {
   }
 
   getDesignations(): Observable<DesignationOption[]> {
-    return this.http.get<ApiDesignationOption[]>(`${environment.apiUrl}api/careers/designations`);
+    const websiteId = this.websiteContext.selectedWebsiteId();
+    return this.http.get<ApiDesignationOption[]>(`${environment.apiUrl}api/careers/designations`, {
+      params: { websiteId },
+    });
   }
 
   getRegions(): Observable<IdNameOption[]> {
-    return this.http.get<ApiIdName[]>(`${environment.apiUrl}api/careers/regions`);
+    const websiteId = this.websiteContext.selectedWebsiteId();
+    return this.http.get<ApiIdName[]>(`${environment.apiUrl}api/careers/regions`, { params: { websiteId } });
   }
 
   getEmirates(): Observable<IdNameOption[]> {
-    return this.http.get<ApiIdName[]>(`${environment.apiUrl}api/careers/emirates`);
+    const websiteId = this.websiteContext.selectedWebsiteId();
+    return this.http.get<ApiIdName[]>(`${environment.apiUrl}api/careers/emirates`, { params: { websiteId } });
   }
 
   getIndianStates(): Observable<IdNameOption[]> {
-    return this.http.get<ApiIdName[]>(`${environment.apiUrl}api/careers/indian-states`);
+    const websiteId = this.websiteContext.selectedWebsiteId();
+    return this.http.get<ApiIdName[]>(`${environment.apiUrl}api/careers/indian-states`, { params: { websiteId } });
   }
 
   private saveRaw(job: Omit<JobItem, 'autoId'> & { autoId?: number }): Observable<unknown> {

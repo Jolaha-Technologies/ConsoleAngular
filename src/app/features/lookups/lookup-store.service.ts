@@ -44,7 +44,10 @@ export class LookupStoreService {
   }
 
   private loadHearAbout(): void {
-    this.http.get<ApiHearAbout[]>(`${environment.apiUrl}api/Lead/hear-about-options`).subscribe({
+    const websiteId = this.websiteContext.selectedWebsiteId();
+    this.http
+      .get<ApiHearAbout[]>(`${environment.apiUrl}api/Lead/hear-about-options`, { params: { websiteId } })
+      .subscribe({
       next: (apiRows) => {
         this.replaceGroup(
           'hear-about',
@@ -101,8 +104,13 @@ export class LookupStoreService {
     const trimmed = name.trim();
 
     if (groupKey === 'hear-about') {
+      const websiteId = this.websiteContext.selectedWebsiteId();
       return this.http
-        .post<{ autoId: number }>(`${environment.apiUrl}api/Lead/hear-about-options`, { aboutAMCA: trimmed })
+        .post<{ autoId: number }>(
+          `${environment.apiUrl}api/Lead/hear-about-options`,
+          { aboutAMCA: trimmed },
+          { params: { websiteId } },
+        )
         .pipe(
           map(() => {
             this.reloadHearAbout();
@@ -115,7 +123,10 @@ export class LookupStoreService {
 
   remove(autoId: number, groupKey: string): Observable<void> {
     if (groupKey === 'hear-about') {
-      return this.http.delete<void>(`${environment.apiUrl}api/Lead/hear-about-options/${autoId}`).pipe(
+      const websiteId = this.websiteContext.selectedWebsiteId();
+      return this.http
+        .delete<void>(`${environment.apiUrl}api/Lead/hear-about-options/${autoId}`, { params: { websiteId } })
+        .pipe(
         map(() => {
           this.reloadHearAbout();
         }),
